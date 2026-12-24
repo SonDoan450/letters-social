@@ -26,3 +26,24 @@ test("tim kiem khong phan biet dau va hoa thuong", () => {
   expect(searchPeople(["Sơn Đoàn", "Mai"], "DOAN")).toEqual(["Sơn Đoàn"]);
   expect(searchPeople(["Mai"], "   ")).toEqual([]);
 });
+
+import { tokenize } from "./text";
+test("tach hashtag va duong dan, bo dau cau cuoi link", () => {
+  expect(tokenize("Xem https://a.com/x. Hay #React!")).toEqual([
+    { type: "text", value: "Xem " },
+    { type: "url", value: "https://a.com/x" },
+    { type: "text", value: "." },
+    { type: "text", value: " Hay " },
+    { type: "tag", value: "#React" },
+    { type: "text", value: "!" }
+  ]);
+  expect(tokenize("chi chu thuong")).toEqual([{ type: "text", value: "chi chu thuong" }]);
+});
+
+test("urls=false: link khong tro thanh lien ket", () => {
+  expect(tokenize("a https://b.com", { urls: false }).map(t => t.type)).toEqual(["text", "text"]);
+});
+
+test("khong bien javascript: thanh lien ket", () => {
+  expect(tokenize("javascript:alert(1)").every(t => t.type === "text")).toBe(true);
+});

@@ -34,3 +34,27 @@ test("tim kiem khong can go dau", () => {
   expect(filterPosts({ ...args, query: "dinh son" }).length).toBe(1);
   expect(filterPosts({ ...args, query: "khong co" }).length).toBe(0);
 });
+
+test("loc theo chu de (bai cu khong co chu de tinh la Chia se)", () => {
+  const p = [
+    { id: 1, author: "A", content: "x", topic: "Học tập", likedBy: [] },
+    { id: 2, author: "B", content: "y", topic: "Công nghệ", likedBy: [] },
+    { id: 3, author: "C", content: "z", likedBy: [] }
+  ];
+  const args = { posts: p, tab: "all", user: "Son", following: [], query: "" };
+  expect(ids(filterPosts({ ...args, topic: "Tất cả" }))).toEqual([1, 2, 3]);
+  expect(ids(filterPosts({ ...args, topic: "Học tập" }))).toEqual([1]);
+  expect(ids(filterPosts({ ...args, topic: "Chia sẻ" }))).toEqual([3]);
+  expect(ids(filterPosts({ ...args, topic: "Không có" }))).toEqual([]);
+});
+
+test("chi hien bai da thich boi tai khoan hien tai, ket hop voi chu de", () => {
+  const p = [
+    { id: 1, author: "A", content: "x", topic: "Học tập", likedBy: ["Son"] },
+    { id: 2, author: "B", content: "y", topic: "Công nghệ", likedBy: ["Son"] },
+    { id: 3, author: "C", content: "z", topic: "Học tập", likedBy: ["Khac"] }
+  ];
+  const args = { posts: p, tab: "all", user: "Son", following: [], query: "" };
+  expect(ids(filterPosts({ ...args, likedOnly: true }))).toEqual([1, 2]);
+  expect(ids(filterPosts({ ...args, likedOnly: true, topic: "Học tập" }))).toEqual([1]);
+});

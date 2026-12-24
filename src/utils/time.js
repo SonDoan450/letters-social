@@ -1,6 +1,6 @@
 // Bai moi co id = Date.now() nen tinh duoc "bao lau truoc"; bai mau giu gio co dinh.
 export function timeLabel(post, now = Date.now()) {
-  if (post.id < 1e12) return post.time;
+  if (typeof post.id !== "number" || post.id < 1e12) return post.time;
   const s = Math.max(0, Math.floor((now - post.id) / 1000));
   if (s < 60) return "Vừa xong";
   const m = Math.floor(s / 60);

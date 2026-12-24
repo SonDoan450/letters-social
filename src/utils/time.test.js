@@ -17,3 +17,7 @@ test("thoi gian cu the cua binh luan", () => {
   expect(formatFull(new Date(2026, 11, 15, 14, 5).getTime())).toBe("14:05 15/12/2026");
   expect(formatFull(new Date(2027, 0, 3, 9, 7).getTime())).toBe("09:07 03/01/2027");
 });
+
+test("bai tu API (id dang chuoi) giu nhan co dinh", () => {
+  expect(timeLabel({ id: "api-1", time: "Từ API" }, now)).toBe("Từ API");
+});

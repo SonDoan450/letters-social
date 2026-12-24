@@ -1,6 +1,7 @@
-import { createContext, useContext, useEffect, useMemo, useReducer, useRef } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { initialPosts } from "../data/posts";
 import { reducer } from "./reducer";
+import { getPosts, sendPost } from "../services/postService";
 import { checkPassword, createAccount, nameKey, validateRegistration } from "../auth/auth";
 import { rememberSession, sessionExpired } from "../auth/session";
 
@@ -36,6 +37,29 @@ export function AppProvider({ children }) {
     document.title = `Letters Social - ${state.posts.length} bài viết`;
   }, [state.posts.length]);
 
+  // GET: tai bai viet tu API khi mo ung dung (useEffect). Loi mang thi van dung du lieu mau.
+  const [api, setApi] = useState({ loading: true, error: "" });
+  const controllerRef = useRef(null);
+  const loadApiPosts = useCallback(async () => {
+    controllerRef.current?.abort();
+    const controller = new AbortController();
+    controllerRef.current = controller;
+    setApi({ loading: true, error: "" });
+    try {
+      const apiPosts = await getPosts(controller.signal);
+      if (controller.signal.aborted) return;
+      dispatch({ type: "mergeApi", posts: apiPosts });
+      setApi({ loading: false, error: "" });
+    } catch (err) {
+      if (err.name !== "AbortError" && !controller.signal.aborted) setApi({ loading: false, error: err.message });
+    }
+  }, []);
+
+  useEffect(() => {
+    loadApiPosts();
+    return () => controllerRef.current?.abort();
+  }, [loadApiPosts]);
+
   const actions = useMemo(() => ({
     async register(name, password, confirm, remember = true) {
       const error = validateRegistration(name, password, confirm);
@@ -59,10 +83,19 @@ export function AppProvider({ children }) {
       return { ok: true };
     },
     logout: () => dispatch({ type: "logout" }),
-    addPost: (content, image) => dispatch({
-      type: "add", id: Date.now(), content, image,
-      time: new Date().toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" })
-    }),
+    // POST chay khi nguoi dung submit; chi them bai vao danh sach khi gui thanh cong.
+    async addPost(content, image, topic, poll) {
+      try {
+        await sendPost({ topic, content });
+      } catch (err) {
+        return { ok: false, error: err.message };
+      }
+      dispatch({
+        type: "add", id: Date.now(), content, image, topic, poll,
+        time: new Date().toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" })
+      });
+      return { ok: true };
+    },
     editPost: (id, content) => dispatch({ type: "edit", id, content }),
     toggleLike: id => dispatch({ type: "like", id, nid: uid() }),
     addComment: (id, text, replyToId) => dispatch({ type: "comment", id, text, replyToId, commentId: Date.now(), nid: uid() }),
@@ -70,6 +103,8 @@ export function AppProvider({ children }) {
     editComment: (id, commentId, text) => dispatch({ type: "editComment", id, commentId, text }),
     toggleFollow: name => dispatch({ type: "follow", name, nid: uid() }),
     markRead: () => dispatch({ type: "markRead" }),
+    vote: (id, index) => dispatch({ type: "vote", id, index }),
+    togglePin: id => dispatch({ type: "pin", id }),
     toggleSave: id => dispatch({ type: "save", id }),
     setBio: bio => dispatch({ type: "bio", bio }),
     setAvatar: avatar => dispatch({ type: "avatar", avatar }),
@@ -79,7 +114,7 @@ export function AppProvider({ children }) {
     }
   }), []);
 
-  return <AppContext.Provider value={{ ...state, ...actions }}>{children}</AppContext.Provider>;
+  return <AppContext.Provider value={{ ...state, ...actions, api, reloadApi: loadApiPosts }}>{children}</AppContext.Provider>;
 }
 
 export function useApp() {

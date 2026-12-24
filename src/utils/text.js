@@ -16,3 +16,26 @@ export function searchPeople(names, query) {
   const q = normalizeText(query.trim());
   return q ? names.filter(n => normalizeText(n).includes(q)) : [];
 }
+
+// Tach noi dung bai viet thanh cac manh: chu thuong / #hashtag / duong dan http(s).
+// urls=false: khong bien link thanh lien ket (dung khi noi dung bi cat ngan "Xem them").
+export function tokenize(text, { urls = true } = {}) {
+  const tokens = [];
+  const re = /(#[\p{L}\p{N}_]+)|(https?:\/\/[^\s<>"']+)/gu;
+  let last = 0;
+  let m;
+  while ((m = re.exec(text))) {
+    if (m.index > last) tokens.push({ type: "text", value: text.slice(last, m.index) });
+    if (m[1]) {
+      tokens.push({ type: "tag", value: m[1] });
+    } else {
+      const trail = m[2].match(/[.,;:!?)]+$/)?.[0] ?? "";
+      const url = trail ? m[2].slice(0, -trail.length) : m[2];
+      tokens.push({ type: urls ? "url" : "text", value: url });
+      if (trail) tokens.push({ type: "text", value: trail });
+    }
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) tokens.push({ type: "text", value: text.slice(last) });
+  return tokens;
+}

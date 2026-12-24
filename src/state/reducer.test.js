@@ -154,3 +154,48 @@ test("co ghi nho dang nhap mac dinh, tat duoc khi dang nhap/dang ky", () => {
   const acc = { name: "Mai", key: "mai", salt: "00", hash: "ff" };
   expect(reducer(base, { type: "register", account: acc, remember: false }).remember).toBe(false);
 });
+
+test("bai moi luu chu de (mac dinh Chia se)", () => {
+  const a = reducer(base, { type: "add", id: 5, time: "", content: "x", topic: "Học tập" });
+  expect(a.posts[0].topic).toBe("Học tập");
+  expect(reducer(base, { type: "add", id: 6, time: "", content: "y" }).posts[0].topic).toBe("Chia sẻ");
+});
+
+test("gop bai API: them vao cuoi, khong tai lai trung id", () => {
+  const api = [{ id: "api-1", author: "T1", content: "a", likedBy: [], comments: [] }, { id: "api-2", author: "T2", content: "b", likedBy: [], comments: [] }];
+  const once = reducer(base, { type: "mergeApi", posts: api });
+  expect(once.posts.map(p => p.id)).toEqual([1, "api-1", "api-2"]);
+  expect(reducer(once, { type: "mergeApi", posts: api })).toBe(once);
+  const more = reducer(once, { type: "mergeApi", posts: [...api, { id: "api-3", author: "T3", content: "c", likedBy: [], comments: [] }] });
+  expect(more.posts.map(p => p.id)).toEqual([1, "api-1", "api-2", "api-3"]);
+});
+
+// ---- Khao sat + ghim bai ----
+test("dang bai co khao sat: 2-4 lua chon hop le", () => {
+  const a = reducer(base, { type: "add", id: 7, time: "", content: "Hỏi", poll: [" React ", "", "Vue", "Svelte", "Angular", "Solid"] });
+  expect(a.posts[0].poll.options.map(o => o.text)).toEqual(["React", "Vue", "Svelte", "Angular"]);
+  expect(reducer(base, { type: "add", id: 8, time: "", content: "Hỏi", poll: ["Chỉ một"] }).posts[0].poll).toBeUndefined();
+});
+
+test("binh chon: moi tai khoan 1 lua chon, doi lua chon, bam lai de bo chon", () => {
+  const s0 = reducer(base, { type: "add", id: 7, time: "", content: "Hỏi", poll: ["A", "B"] });
+  const v = (s, index) => reducer(s, { type: "vote", id: 7, index });
+  const votes = s => s.posts[0].poll.options.map(o => o.votes);
+  const s1 = v(s0, 0);
+  expect(votes(s1)).toEqual([["Son"], []]);
+  const s2 = v(s1, 1);
+  expect(votes(s2)).toEqual([[], ["Son"]]);
+  expect(votes(v(s2, 1))).toEqual([[], []]);
+  expect(v(s0, 5)).toEqual(s0); // lua chon khong ton tai: noi dung khong doi
+  const anon = { ...s0, user: null };
+  expect(reducer(anon, { type: "vote", id: 7, index: 0 })).toBe(anon); // chua dang nhap thi khong binh chon duoc
+});
+
+test("ghim bai: chi bai cua minh, bam lai de bo ghim, ghim bai khac thi thay the", () => {
+  const own = { user: "An", posts: [post, { ...post, id: 2 }], profiles: {} };
+  const a = reducer(own, { type: "pin", id: 1 });
+  expect(a.profiles.An.pinned).toBe(1);
+  expect(reducer(a, { type: "pin", id: 2 }).profiles.An.pinned).toBe(2);
+  expect(reducer(a, { type: "pin", id: 1 }).profiles.An.pinned).toBeUndefined();
+  expect(reducer({ ...own, user: "Son" }, { type: "pin", id: 1 })).toEqual({ ...own, user: "Son" });
+});

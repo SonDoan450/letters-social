@@ -15,7 +15,8 @@ function Profile({ name }) {
   const [tab, setTab] = useState("posts");
   const [editingBio, setEditingBio] = useState(false);
   const [draft, setDraft] = useState("");
-  const mine = posts.filter(p => p.author === name);
+  const pinnedId = profiles?.[name]?.pinned;
+  const mine = posts.filter(p => p.author === name).sort((a, b) => (b.id === pinnedId) - (a.id === pinnedId));
   const likes = mine.reduce((sum, p) => sum + p.likedBy.length, 0);
   const followers = followersOf(follows, name);
   const following = followingOf(follows, name);
