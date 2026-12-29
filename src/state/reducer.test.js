@@ -199,3 +199,12 @@ test("ghim bai: chi bai cua minh, bam lai de bo ghim, ghim bai khac thi thay the
   expect(reducer(a, { type: "pin", id: 1 }).profiles.An.pinned).toBeUndefined();
   expect(reducer({ ...own, user: "Son" }, { type: "pin", id: 1 })).toEqual({ ...own, user: "Son" });
 });
+
+test("bai dang co the dinh kem vi tri {lng, lat} hop le", () => {
+  const a = reducer(base, { type: "add", id: 9, time: "", content: "x", location: { lng: 106.7009, lat: 10.7769 } });
+  expect(a.posts[0].location).toEqual({ lng: 106.7009, lat: 10.7769 });
+  expect(reducer(base, { type: "add", id: 9, time: "", content: "x" }).posts[0].location).toBeUndefined();
+  for (const bad of [{ lng: "a", lat: 1 }, { lng: 200, lat: 10 }, { lng: 10, lat: 95 }, { lng: NaN, lat: 1 }, null]) {
+    expect(reducer(base, { type: "add", id: 9, time: "", content: "x", location: bad }).posts[0].location).toBeUndefined();
+  }
+});

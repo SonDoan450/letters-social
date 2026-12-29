@@ -4,6 +4,13 @@ function pollOf(raw) {
   return options.length >= 2 ? { poll: { options: options.map(text => ({ text, votes: [] })) } } : {};
 }
 
+// Vi tri dinh kem: chi nhan toa do hop le {lng, lat} (so huu han, trong khoang cho phep).
+function locationOf(raw) {
+  const { lng, lat } = raw ?? {};
+  const ok = Number.isFinite(lng) && Number.isFinite(lat) && Math.abs(lng) <= 180 && Math.abs(lat) <= 90;
+  return ok ? { location: { lng, lat } } : {};
+}
+
 // Reducer thuan khiet: id/thoi gian do noi goi (dispatch) cung cap.
 export function reducer(state, action) {
   const { user } = state;
@@ -31,7 +38,7 @@ export function reducer(state, action) {
         ...state,
         posts: [{
           id: action.id, author: user, time: action.time, content: action.content, topic: action.topic ?? "Chia sẻ",
-          ...(action.image ? { image: action.image } : {}), ...pollOf(action.poll), likedBy: [], comments: []
+          ...(action.image ? { image: action.image } : {}), ...pollOf(action.poll), ...locationOf(action.location), likedBy: [], comments: []
         }, ...state.posts]
       };
     case "edit": {

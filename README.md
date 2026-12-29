@@ -12,7 +12,7 @@ npm run build   # đóng gói
 
 ## Tính năng
 Đăng ký / đăng nhập bằng tên + mật khẩu (băm PBKDF2, lưu cục bộ trong trình duyệt), tùy chọn "Ghi nhớ đăng nhập" (nhớ tên tài khoản, không lưu mật khẩu), đăng bài, thích/bỏ thích (mỗi tài khoản 1 lượt/bài), bình luận,
-sửa/xóa bài, đăng ảnh, hashtag, theo dõi người khác, thông báo, tìm kiếm, sắp xếp (Mới nhất/Nổi bật), trang hồ sơ `/u/:name`, lưu bài viết (🔖), trang bài viết riêng `/p/:id` + sao chép liên kết, giới thiệu cá nhân, danh sách người theo dõi, bình luận có thích / trả lời (lồng nhau) / sửa / xóa, chọn emoji, thông báo nhanh (toast), tìm kiếm người / bài viết / hashtag (không phân biệt dấu, trang `/search`), đổi ảnh đại diện, ẩn/hiện biểu mẫu đăng bài, xem thêm/thu gọn bài dài, lọc theo chủ đề và "chỉ xem bài đã thích", đếm bài đang hiển thị + xóa bộ lọc (Buổi 7), kết nối REST API JSONPlaceholder (GET tải bài, POST gửi bài, Loading/Error, tải lại không trùng bài), form góp ý ở Footer (Buổi 8), khảo sát (poll), xem ai đã thích, ghim bài lên hồ sơ, tự tạo liên kết, lưu bản nháp, tải thêm bài, đổi màu chủ đề 🎨, giao diện sáng/tối.
+sửa/xóa bài, đăng ảnh, hashtag, theo dõi người khác, thông báo, tìm kiếm, sắp xếp (Mới nhất/Nổi bật), trang hồ sơ `/u/:name`, lưu bài viết (🔖), trang bài viết riêng `/p/:id` + sao chép liên kết, giới thiệu cá nhân, danh sách người theo dõi, bình luận có thích / trả lời (lồng nhau) / sửa / xóa, chọn emoji, thông báo nhanh (toast), tìm kiếm người / bài viết / hashtag (không phân biệt dấu, trang `/search`), đổi ảnh đại diện, ẩn/hiện biểu mẫu đăng bài, xem thêm/thu gọn bài dài, lọc theo chủ đề và "chỉ xem bài đã thích", đếm bài đang hiển thị + xóa bộ lọc (Buổi 7), kết nối REST API JSONPlaceholder (GET tải bài, POST gửi bài, Loading/Error, tải lại không trùng bài), form góp ý ở Footer (Buổi 8), khảo sát (poll), xem ai đã thích, ghim bài lên hồ sơ, tự tạo liên kết, lưu bản nháp, tải thêm bài, đổi màu chủ đề 🎨, bản đồ Mapbox (chọn vị trí, tìm địa điểm, gắn vị trí vào bài đăng - Buổi 9), giao diện sáng/tối.
 
 ## Cấu trúc
 - `src/state/` – `reducer.js` (logic thuần, có test) và `AppContext.jsx` (Context + lưu localStorage)
@@ -28,3 +28,14 @@ sửa/xóa bài, đăng ảnh, hashtag, theo dõi người khác, thông báo, t
 - `src/services/postService.js`: `getPosts` (GET `?_limit=5`, ánh xạ dữ liệu về cấu trúc PostCard) và `sendPost` (POST JSON).
 - JSONPlaceholder chỉ **mô phỏng** POST, không lưu bền vững. Bài đăng mới còn sau khi tải lại trang là nhờ localStorage của trình duyệt, không phải nhờ API.
 - Thử tình huống lỗi: tạo file `.env.local` với `VITE_API_URL=https://jsonplaceholder.typicode.com/postss` rồi chạy lại `npm run dev`.
+
+## Bản đồ Mapbox (Buổi 9)
+1. Cài thư viện (đã có trong `package.json`): `npm install`.
+2. Lấy **Public Access Token** (bắt đầu bằng `pk.`) trong tài khoản Mapbox. **Không** dùng secret token (`sk.`) ở front-end.
+3. Tạo file `.env.local` (cùng cấp `package.json`, đã được `.gitignore` bỏ qua), xem mẫu trong `.env.example`:
+   ```
+   VITE_MAPBOX_TOKEN=pk.DAN_TOKEN_PUBLIC_CUA_BAN
+   ```
+4. Khởi động lại `npm run dev`. Thiếu token thì khung bản đồ báo "Chưa cấu hình VITE_MAPBOX_TOKEN." và các chức năng khác vẫn chạy.
+5. Khi deploy lên Vercel: vào **Settings → Environment Variables**, thêm `VITE_MAPBOX_TOKEN` rồi **Redeploy** (vì `.env.local` không được đẩy lên GitHub).
+6. Public token vẫn lộ trong mã chạy ở trình trình duyệt, nên hãy giới hạn URL được phép dùng token trong trang quản lý Mapbox và theo dõi mức sử dụng.

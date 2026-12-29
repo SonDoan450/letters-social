@@ -110,6 +110,12 @@ function PostCard({ post, user, onLike, onDelete, onComment, onEdit, startOpen =
       )}
       {post.image && <img className="post-image" src={post.image} alt="Ảnh bài viết" loading="lazy" />}
       {post.poll && <Poll post={post} user={user} />}
+      {post.location && (
+        <p className="post-location">
+          📍 Có vị trí đính kèm ·{" "}
+          <a href={`https://www.google.com/maps?q=${post.location.lat},${post.location.lng}`} target="_blank" rel="noopener noreferrer">Xem trên bản đồ</a>
+        </p>
+      )}
 
       <div className="stats muted">
         {post.likedBy.length > 0

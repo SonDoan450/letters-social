@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import Hero from "../components/Hero";
 import PostForm from "../components/PostForm";
@@ -11,6 +11,9 @@ import { useApp } from "../state/AppContext";
 import { followingOf } from "../state/selectors";
 import { filterPosts } from "../utils/feed";
 
+// Tai MapView (va thu vien Mapbox ~1.7MB) khi nguoi dung bam "Hien ban do", khong tai luc mo trang.
+const MapView = lazy(() => import("../components/MapView"));
+
 const score = p => p.likedBy.length + p.comments.length;
 
 function FeedPage() {
@@ -18,6 +21,9 @@ function FeedPage() {
   const [params, setParams] = useSearchParams();
   const [showForm, setShowForm] = useState(false);
   const [showFeed, setShowFeed] = useState(true);
+  const [showMap, setShowMap] = useState(false);
+  const [selectedLocation, setSelectedLocation] = useState(null);   // diem dang chon tren ban do
+  const [attachedLocation, setAttachedLocation] = useState(null);   // diem se gan vao bai dang
   const [tab, setTab] = useState("all");
   const [sort, setSort] = useState("new");
   const [likedOnly, setLikedOnly] = useState(false);
@@ -48,8 +54,9 @@ function FeedPage() {
 
   // Dang bai thanh cong: dong form, hien bang tin va bo loc de bai moi luon nhin thay.
   async function handleAddPost(content, image, topic, poll) {
-    const result = await addPost(content, image, topic, poll);
+    const result = await addPost(content, image, topic, poll, attachedLocation ?? undefined);
     if (result.ok) {
+      setAttachedLocation(null);
       clearFilters();
       setShowForm(false);
       setShowFeed(true);
@@ -72,6 +79,12 @@ function FeedPage() {
           {showForm ? "Đóng biểu mẫu" : "Tạo bài viết"}
         </button>
         {showForm && <PostForm user={user} onAdd={handleAddPost} />}
+        {attachedLocation && (
+          <div className="loc-chip" role="status">
+            <span>📍 Bài đăng sẽ kèm vị trí: {attachedLocation.lat.toFixed(5)}, {attachedLocation.lng.toFixed(5)}</span>
+            <button type="button" className="link-btn" onClick={() => setAttachedLocation(null)}>Bỏ vị trí</button>
+          </div>
+        )}
 
         <div className="toolbar">
           <div className="row wrap">
@@ -83,6 +96,7 @@ function FeedPage() {
               <option value="hot">Nổi bật</option>
             </select>
             <button className="btn-ghost" onClick={() => setShowFeed(s => !s)}>{showFeed ? "Ẩn bảng tin" : "Hiện bảng tin"}</button>
+            <button type="button" className="btn-ghost" onClick={() => setShowMap(v => !v)}>{showMap ? "Ẩn bản đồ" : "Hiện bản đồ"}</button>
           </div>
           <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Tìm bài viết, tác giả hoặc #hashtag..." />
 
@@ -102,6 +116,25 @@ function FeedPage() {
             {filtering && <button type="button" className="btn-ghost btn-sm" onClick={clearFilters}>Xóa bộ lọc</button>}
           </div>
         </div>
+
+        {showMap && (
+          <section className="map-panel">
+            <h2>Bản đồ cộng đồng Letters Social Mini</h2>
+            <Suspense fallback={<p className="muted" role="status">Đang tải bản đồ...</p>}>
+              <MapView onLocationChange={setSelectedLocation} />
+            </Suspense>
+            {selectedLocation ? (
+              <>
+                <p>Đã chọn: {selectedLocation.lat.toFixed(5)}, {selectedLocation.lng.toFixed(5)}</p>
+                <button type="button" onClick={() => { setAttachedLocation(selectedLocation); setShowForm(true); }}>
+                  Sử dụng vị trí này cho bài đăng
+                </button>
+              </>
+            ) : (
+              <p>Nhấn vào bản đồ để chọn vị trí.</p>
+            )}
+          </section>
+        )}
 
         <div className="api-bar">
           {api.loading && <p role="status" className="api-status">Đang tải bài viết từ API...</p>}

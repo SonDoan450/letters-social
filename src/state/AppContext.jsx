@@ -84,14 +84,14 @@ export function AppProvider({ children }) {
     },
     logout: () => dispatch({ type: "logout" }),
     // POST chay khi nguoi dung submit; chi them bai vao danh sach khi gui thanh cong.
-    async addPost(content, image, topic, poll) {
+    async addPost(content, image, topic, poll, location) {
       try {
         await sendPost({ topic, content });
       } catch (err) {
         return { ok: false, error: err.message };
       }
       dispatch({
-        type: "add", id: Date.now(), content, image, topic, poll,
+        type: "add", id: Date.now(), content, image, topic, poll, location,
         time: new Date().toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" })
       });
       return { ok: true };
