@@ -1,108 +1,60 @@
-import { useRef, useState } from "react";
-import { Link, useParams } from "react-router-dom";
 import Avatar from "../components/Avatar";
-import NewsFeed from "../components/NewsFeed";
-import UserRow from "../components/UserRow";
+import { developer as d } from "../data/developer";
 import { useApp } from "../state/AppContext";
-import { followersOf, followingOf } from "../state/selectors";
-import { useToast } from "../state/Toast";
 import { coverOf } from "../utils/color";
-import { compressAvatar } from "../utils/image";
 
-function Profile({ name }) {
-  const { user, posts, follows, profiles, toggleFollow, setBio, setAvatar, toggleLike, addComment, deletePost, editPost } = useApp();
-  const toast = useToast();
-  const [tab, setTab] = useState("posts");
-  const [editingBio, setEditingBio] = useState(false);
-  const [draft, setDraft] = useState("");
-  const pinnedId = profiles?.[name]?.pinned;
-  const mine = posts.filter(p => p.author === name).sort((a, b) => (b.id === pinnedId) - (a.id === pinnedId));
-  const likes = mine.reduce((sum, p) => sum + p.likedBy.length, 0);
-  const followers = followersOf(follows, name);
-  const following = followingOf(follows, name);
-  const isSelf = name === user;
-  const isFollowing = followingOf(follows, user).includes(name);
-  const bio = profiles?.[name]?.bio;
-  const avatar = profiles?.[name]?.avatar;
-  const fileRef = useRef(null);
-  const handlers = { onLike: toggleLike, onDelete: deletePost, onComment: addComment, onEdit: editPost };
+const JOURNEY = [
+  ["Buổi 5", "Component, Props, State, useEffect"],
+  ["Buổi 6", "Form và Controlled Component"],
+  ["Buổi 7", "Conditional Rendering"],
+  ["Buổi 8", "REST API (GET / POST)"],
+  ["Buổi 9", "Mapbox GL JS và Geocoder"],
+  ["Buổi 10", "React Router và SPA"]
+];
 
-  async function changeAvatar(e) {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
-    if (!file.type.startsWith("image/")) return toast("Vui lòng chọn file ảnh");
-    try {
-      setAvatar(await compressAvatar(file));
-      toast("Đã cập nhật ảnh đại diện");
-    } catch {
-      toast("Không đọc được ảnh này");
-    }
-  }
-
-  function removeAvatar() {
-    setAvatar(null);
-    toast("Đã xóa ảnh đại diện");
-  }
-
-  function saveBio() {
-    setBio(draft);
-    setEditingBio(false);
-    toast("Đã cập nhật giới thiệu");
-  }
+export default function ProfilePage() {
+  const { posts } = useApp();
+  const displayName = d.fullName || d.name;
+  // Moi muc de trong (chuoi rong) se tu an: conditional rendering.
+  const links = [
+    ["🐙 GitHub", d.github], ["📦 Mã nguồn dự án", d.repo],
+    ["🌐 Demo trực tuyến", d.demo], ["✉️ Email", d.email && `mailto:${d.email}`]
+  ].filter(([, href]) => href);
 
   return (
-    <div className="narrow">
-      <div className="card profile-card">
-        <div className="cover" style={{ background: coverOf(name) }} />
+    <section className="narrow">
+      <h2>Hồ sơ nhà phát triển</h2>
+      <div className="card profile-card dev-card">
+        <div className="cover" style={{ background: coverOf(d.name) }} />
         <div className="profile-body">
-          <div className="profile-top">
-            <Avatar name={name} />
-            {isSelf ? (
-              <div className="row wrap">
-                <input ref={fileRef} type="file" accept="image/*" hidden onChange={changeAvatar} />
-                <button className="btn-ghost btn-sm" onClick={() => fileRef.current.click()}>📷 Đổi ảnh đại diện</button>
-                {avatar && <button className="btn-ghost btn-sm" onClick={removeAvatar}>Xóa ảnh</button>}
-                {!editingBio && <button className="btn-ghost btn-sm" onClick={() => { setDraft(bio ?? ""); setEditingBio(true); }}>Sửa giới thiệu</button>}
-              </div>
-            ) : (
-              <button className={isFollowing ? "btn-ghost" : ""} onClick={() => toggleFollow(name)}>{isFollowing ? "Bỏ theo dõi" : "Theo dõi"}</button>
-            )}
-          </div>
-          <h2>{name}{isSelf && " (bạn)"}</h2>
-          {editingBio ? (
-            <div>
-              <textarea value={draft} onChange={e => setDraft(e.target.value)} maxLength={160} rows={2} placeholder="Giới thiệu ngắn về bạn..." />
-              <div className="row">
-                <button className="btn-sm" onClick={saveBio}>Lưu giới thiệu</button>
-                <button className="btn-ghost btn-sm" onClick={() => setEditingBio(false)}>Hủy</button>
-                <span className="muted">{draft.length}/160</span>
-              </div>
+          <div className="profile-top"><Avatar name={d.name} /></div>
+          <h2>{displayName}</h2>
+          <p className="muted">{d.title}{d.school && ` · ${d.school}`}</p>
+          {d.bio && <p className="bio">{d.bio}</p>}
+          {links.length > 0 && (
+            <div className="row wrap">
+              {links.map(([label, href]) => (
+                <a key={label} className="loc-btn" href={href} target="_blank" rel="noopener noreferrer">{label}</a>
+              ))}
             </div>
-          ) : (
-            <p className="bio">{bio || (isSelf ? "Hãy thêm vài dòng giới thiệu về bạn." : "Chưa có giới thiệu.")}</p>
           )}
-          <p className="muted">{mine.length} bài viết · {likes} lượt thích nhận được</p>
         </div>
       </div>
 
-      <div className="row wrap tabs">
-        <button className={tab === "posts" ? "" : "btn-ghost"} onClick={() => setTab("posts")}>Bài viết ({mine.length})</button>
-        <button className={tab === "followers" ? "" : "btn-ghost"} onClick={() => setTab("followers")}>Người theo dõi ({followers.length})</button>
-        <button className={tab === "following" ? "" : "btn-ghost"} onClick={() => setTab("following")}>Đang theo dõi ({following.length})</button>
+      <div className="card">
+        <h3>Công nghệ sử dụng</h3>
+        <div className="chips left">
+          {d.skills.map(s => <span key={s} className="chip-link">{s}</span>)}
+        </div>
+        <p className="muted">Ứng dụng đang có {posts.length} bài viết (dữ liệu thật từ ứng dụng này).</p>
       </div>
 
-      {tab === "posts" && <NewsFeed title={`Bài viết của ${name}`} posts={mine} user={user} {...handlers} />}
-      {tab === "followers" && (followers.length ? followers.map(n => <UserRow key={n} name={n} />) : <p className="card muted">Chưa có ai theo dõi.</p>)}
-      {tab === "following" && (following.length ? following.map(n => <UserRow key={n} name={n} />) : <p className="card muted">Chưa theo dõi ai.</p>)}
-      <Link to="/">← Về bảng tin</Link>
-    </div>
+      <div className="card">
+        <h3>Hành trình học tập</h3>
+        <ol className="journey">
+          {JOURNEY.map(([when, what]) => <li key={when}><strong>{when}</strong><span>{what}</span></li>)}
+        </ol>
+      </div>
+    </section>
   );
 }
-
-// key={name}: doi sang ho so khac thi reset tab / che do sua.
-function ProfilePage() {
-  const { name } = useParams();
-  return <Profile key={name} name={name} />;
-}
-export default ProfilePage;

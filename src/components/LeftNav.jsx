@@ -14,18 +14,17 @@ function LeftNav() {
   const path = decodeURIComponent(pathname);
 
   const items = [
-    ["/", "🏠", "Bảng tin", path === "/" && !topic, 0],
     ["/search", "🔍", "Tìm kiếm", path === "/search", 0],
     ["/notifications", "🔔", "Thông báo", path === "/notifications", unread],
     ["/saved", "🔖", "Bài đã lưu", path === "/saved", 0],
-    [me, "👤", "Hồ sơ của tôi", path === decodeURIComponent(me), 0]
+    [me, "👤", "Trang cá nhân của tôi", path === decodeURIComponent(me), 0]
   ];
 
   return (
-    <nav className="leftnav" aria-label="Điều hướng chính">
+    <nav className="leftnav" aria-label="Menu cá nhân">
       <div className="card">
         {items.map(([to, icon, label, on, badge]) => (
-          <Link key={to} to={to} className={`nav-link ${on ? "on" : ""}`} aria-current={on ? "page" : undefined}>
+          <Link key={to} to={to} className={`side-link ${on ? "on" : ""}`} aria-current={on ? "page" : undefined}>
             <span aria-hidden="true">{icon}</span>
             <span className="grow">{label}</span>
             {badge > 0 && <span className="nav-badge">{badge}</span>}
@@ -37,7 +36,7 @@ function LeftNav() {
         {TOPICS.map(t => {
           const on = path === "/" && topic === t;
           return (
-            <Link key={t} to={`/?topic=${encodeURIComponent(t)}`} className={`nav-link ${on ? "on" : ""}`} aria-current={on ? "page" : undefined}>
+            <Link key={t} to={`/?topic=${encodeURIComponent(t)}`} className={`side-link ${on ? "on" : ""}`} aria-current={on ? "page" : undefined}>
               <span className="dot" style={{ background: TOPIC_COLORS[t] }} aria-hidden="true" />
               <span className="grow">{t}</span>
             </Link>

@@ -6,11 +6,13 @@ import '@mapbox/mapbox-gl-geocoder/dist/mapbox-gl-geocoder.css';
 
 const HCM = [106.7009, 10.7769]; // [longitude, latitude]
 
-function MapView({ onLocationChange }) {
+function MapView({ onLocationChange, initialLocation }) {
   const containerRef = useRef(null);
   const mapRef = useRef(null);
   const markerRef = useRef(null);
   const callbackRef = useRef(onLocationChange);
+  // Quay lai trang /map: dat ban do va marker tai diem da chon truoc do (neu co).
+  const startRef = useRef(initialLocation ? [initialLocation.lng, initialLocation.lat] : HCM);
   const [mapError, setMapError] = useState('');
   const token = import.meta.env.VITE_MAPBOX_TOKEN;
 
@@ -25,14 +27,14 @@ function MapView({ onLocationChange }) {
       accessToken: token,
       container: containerRef.current,
       style: 'mapbox://styles/mapbox/streets-v12',
-      center: HCM,
+      center: startRef.current,
       zoom: 11
     });
     mapRef.current = map;
     map.addControl(new mapboxgl.NavigationControl());
 
     const marker = new mapboxgl.Marker({ color: '#e63946' })
-      .setLngLat(HCM).addTo(map);
+      .setLngLat(startRef.current).addTo(map);
     markerRef.current = marker;
 
     // Bai 4: tim kiem dia diem (dat SAU khi marker da duoc tao)

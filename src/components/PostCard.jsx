@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import Avatar from "./Avatar";
 import Comments from "./Comments";
 import LikersModal from "./LikersModal";
+import LocationCard from "./LocationCard";
 import Poll from "./Poll";
 import { DEFAULT_TOPIC } from "../data/topics";
 import { useApp } from "../state/AppContext";
@@ -110,12 +111,7 @@ function PostCard({ post, user, onLike, onDelete, onComment, onEdit, startOpen =
       )}
       {post.image && <img className="post-image" src={post.image} alt="Ảnh bài viết" loading="lazy" />}
       {post.poll && <Poll post={post} user={user} />}
-      {post.location && (
-        <p className="post-location">
-          📍 Có vị trí đính kèm ·{" "}
-          <a href={`https://www.google.com/maps?q=${post.location.lat},${post.location.lng}`} target="_blank" rel="noopener noreferrer">Xem trên bản đồ</a>
-        </p>
-      )}
+      {post.location && <LocationCard location={post.location} />}
 
       <div className="stats muted">
         {post.likedBy.length > 0

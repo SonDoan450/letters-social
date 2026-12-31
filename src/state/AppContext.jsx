@@ -40,6 +40,8 @@ export function AppProvider({ children }) {
   // GET: tai bai viet tu API khi mo ung dung (useEffect). Loi mang thi van dung du lieu mau.
   const [api, setApi] = useState({ loading: true, error: "" });
   const controllerRef = useRef(null);
+  // Vi tri chon o /map, se gan vao bai dang o /create. Nam o Provider nen khong mat khi chuyen trang.
+  const [draftLocation, setDraftLocation] = useState(null);
   const loadApiPosts = useCallback(async () => {
     controllerRef.current?.abort();
     const controller = new AbortController();
@@ -114,7 +116,7 @@ export function AppProvider({ children }) {
     }
   }), []);
 
-  return <AppContext.Provider value={{ ...state, ...actions, api, reloadApi: loadApiPosts }}>{children}</AppContext.Provider>;
+  return <AppContext.Provider value={{ ...state, ...actions, api, reloadApi: loadApiPosts, draftLocation, setDraftLocation }}>{children}</AppContext.Provider>;
 }
 
 export function useApp() {
